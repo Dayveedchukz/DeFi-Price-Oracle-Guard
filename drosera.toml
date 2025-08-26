@@ -1,0 +1,24 @@
+# Drosera Configuration for the Price Oracle Guard Trap
+
+# The name of the trap, for identification purposes.
+trap_name = "PriceOracleGuardTrap"
+
+# The address of the trap owner.
+# This should be replaced with the actual owner's address.
+trap_owner_address = "0x0000000000000000000000000000000000000000"
+
+# The address of the deployed PriceOracleGuardTrap contract.
+# This will be available after deploying the trap.
+trap_contract_address = "0x0000000000000000000000000000000000000000"
+
+# The addresses of the contracts that the trap will probe.
+# In this case, they are the Chainlink price feed contracts.
+# These are hardcoded in the contract but are listed here for clarity.
+probe_addresses = [
+    "0x694AA1769357215DE4FAC081bf1f309aDC325306", # ETH/USD on Sepolia
+    "0x1b44F3514812d835EB1BDB0acB33d3fA3351Ee43"  # BTC/USD on Sepolia
+]
+
+# The response contract address.
+response_contract_address = "0x0000000000000000000000000000000000000000"
+response_function_signature = "executeResponse(bytes)"

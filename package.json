@@ -1,0 +1,21 @@
+{
+  "name": "price-oracle-guard-trap",
+  "version": "1.0.0",
+  "description": "A Drosera trap for monitoring DeFi price oracles.",
+  "scripts": {
+    "test": "forge test"
+  },
+  "keywords": [
+    "drosera",
+    "trap",
+    "defi",
+    "oracle",
+    "blockchain"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@chainlink/contracts": "^1.4.0",
+    "forge-std": "^1.1.2"
+  }
+}
