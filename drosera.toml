@@ -1,24 +1,18 @@
-# Drosera Configuration for the Price Oracle Guard Trap
+ethereum_rpc = "https://rpc.ankr.com/eth_hoodi/ba446648433905b7353f9a9b43c4a2e26ab65c1149d8793703ecd499b9e3b84e"
+drosera_rpc = "https://relay.hoodi.drosera.io"
+eth_chain_id = 560048
+drosera_address = "0x91cB447BaFc6e0EA0F4Fe056F5a9b1F14bb06e5D"
 
-# The name of the trap, for identification purposes.
-trap_name = "PriceOracleGuardTrap"
+[traps]
 
-# The address of the trap owner.
-# This should be replaced with the actual owner's address.
-trap_owner_address = "0x0000000000000000000000000000000000000000"
-
-# The address of the deployed PriceOracleGuardTrap contract.
-# This will be available after deploying the trap.
-trap_contract_address = "0x0000000000000000000000000000000000000000"
-
-# The addresses of the contracts that the trap will probe.
-# In this case, they are the Chainlink price feed contracts.
-# These are hardcoded in the contract but are listed here for clarity.
-probe_addresses = [
-    "0x694AA1769357215DE4FAC081bf1f309aDC325306", # ETH/USD on Sepolia
-    "0x1b44F3514812d835EB1BDB0acB33d3fA3351Ee43"  # BTC/USD on Sepolia
-]
-
-# The response contract address.
-response_contract_address = "0x0000000000000000000000000000000000000000"
-response_function_signature = "executeResponse(bytes)"
+[traps.nftshield]
+path = "out/NFTFloorPriceBreachShieldTrap.sol/NFTFloorPriceBreachShieldTrap.json"
+response_contract = "0x47Bd7d5dA226037fb3b51892a0Ae5702E8fa82E7"
+response_function = "executeFloorPriceBreachResponse(bytes)"
+cooldown_period_blocks = 22
+min_number_of_operators = 1
+max_number_of_operators = 10
+block_sample_size = 6
+private_trap = true
+whitelist = ["0xB36e1C50bFcC0d643EA89eD50D5221E8c2d9EC56"]
+address = "0xf736da307d45ee56f9595A62F0F40e4E4Fc26BA1"

@@ -1,0 +1,70 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import {Test} from "forge-std/Test.sol";
+import {NFTFloorPriceBreachShieldTrap} from "../src/NFTFloorPriceBreachShieldTrap.sol";
+import {AggregatorV3Interface} from "../lib/@chainlink/contracts/src/v0.8/interfaces/AggregatorV3Interface.sol";
+
+contract NFTFloorPriceBreachShieldTrapTest is Test {
+    NFTFloorPriceBreachShieldTrap public trap;
+
+    // Corresponds to the 8 decimals of the mock price feed
+    uint256 constant INITIAL_PRICE = 200 * 1e8; // 200 USD
+    address constant PRICE_FEED_ADDRESS = 0x0E7A31ccFF0690EA8d7bE174a0d42874fc10Fccf;
+
+    function setUp() public {
+        trap = new NFTFloorPriceBreachShieldTrap();
+
+        // Define the expected call data (function selector for latestRoundData)
+        bytes memory expectedCall = abi.encodeWithSelector(AggregatorV3Interface.latestRoundData.selector);
+
+        // Mock the return value for the call to the oracle
+        vm.mockCall(
+            PRICE_FEED_ADDRESS,
+            expectedCall,
+            abi.encode(1, int256(INITIAL_PRICE), 2, 3, 4) // roundId, answer, startedAt, updatedAt, answeredInRound
+        );
+    }
+
+    function test_CollectReturnsCurrentPrice() public view {
+        bytes memory collectedData = trap.collect();
+        (int256 price) = abi.decode(collectedData, (int256));
+
+        assertEq(price, int256(INITIAL_PRICE), "Price from collect should match mock price feed");
+    }
+
+    function test_ShouldRespond_False_WhenPriceIsAboveThreshold() public view {
+        // Price is initially 200, threshold is 100. Should not respond.
+        bytes[] memory data = new bytes[](1);
+        data[0] = trap.collect();
+
+        (bool should, ) = trap.shouldRespond(data);
+        assertFalse(should, "Should not respond when price is above threshold");
+    }
+
+    function test_ShouldRespond_True_WhenPriceIsBelowThreshold() public {
+        // Set the price to be below the threshold
+        int256 newPrice = 90 * 1e8; // 90 USD
+
+        // Define the expected call data (function selector for latestRoundData)
+        bytes memory expectedCall = abi.encodeWithSelector(AggregatorV3Interface.latestRoundData.selector);
+
+        // Mock the return value for the call to the oracle with the new price
+        vm.mockCall(
+            PRICE_FEED_ADDRESS,
+            expectedCall,
+            abi.encode(2, newPrice, 3, 4, 5) // roundId, answer, startedAt, updatedAt, answeredInRound
+        );
+
+        bytes[] memory data = new bytes[](1);
+        data[0] = trap.collect();
+
+        (bool should, bytes memory responseData) = trap.shouldRespond(data);
+        assertTrue(should, "Should respond when price is below threshold");
+
+        (int256 latestPrice, uint256 threshold) = abi.decode(responseData, (int256, uint256));
+
+        assertEq(latestPrice, newPrice);
+        assertEq(threshold, trap.FLOOR_PRICE_THRESHOLD());
+    }
+}
