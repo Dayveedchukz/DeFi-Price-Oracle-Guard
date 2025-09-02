@@ -1,23 +1,24 @@
-# DeFi Price Oracle Guard - A Drosera Trap
+# NFT Floor Price Breach Shield - A Drosera Trap
 
-This project is a Proof of Concept for a Drosera trap designed to act as a **DeFi Price Oracle Guard**. I've built this to monitor the prices from two different Chainlink price feed oracles and trigger a response if there's a significant deviation between them in a short period. This can be a crucial safety mechanism to detect oracle manipulation, de-pegging events, or other market anomalies.
+This project is a Proof of Concept for a Drosera trap designed to act as an **NFT Floor Price Breach Shield**. It monitors the floor price of an NFT collection and triggers a response if the price drops below a certain threshold.
 
 ## How It Works
 
-The system is built around a core smart contract, `PriceOracleGuardTrap.sol`, which is designed to be deployed and managed by the Drosera network.
+The system is built around a core smart contract, `NFTFloorPriceBreachShieldTrap.sol`, which is designed to be deployed and managed by the Drosera network.
 
-1.  **Collection Phase (`collect`)**: The Drosera network periodically calls the `collect` function on the trap. This function reads the latest prices from two hardcoded Chainlink price feed contracts (e.g., ETH/USD and BTC/USD on the Sepolia testnet). It then returns these two prices, ABI-encoded.
+1.  **Collection Phase (`collect`)**: The Drosera network periodically calls the `collect` function on the trap. This function reads the latest price from a hardcoded Chainlink price feed contract. It then returns this price, ABI-encoded.
 
-2.  **Evaluation Phase (`shouldRespond`)**: The Drosera network takes the data from two consecutive `collect` calls and passes them to the `shouldRespond` function. This function calculates the percentage deviation for each price feed between the two data points.
+2.  **Evaluation Phase (`shouldRespond`)**: The Drosera network takes the data from a `collect` call and passes it to the `shouldRespond` function. This function checks if the price is below a predefined `FLOOR_PRICE_THRESHOLD`.
 
-3.  **Triggering a Response**: If the price deviation of *either* of the two oracles exceeds a predefined `DEVIATION_THRESHOLD` (currently set to 1%), the `shouldRespond` function returns `true`. It also returns ABI-encoded data containing the prices before and after the deviation, and the calculated deviation percentages.
+3.  **Triggering a Response**: If the price is below the threshold, the `shouldRespond` function returns `true`. It also returns ABI-encoded data containing the latest price and the threshold.
 
-4.  **Executing the Response**: When a trigger event occurs, the Drosera network calls the `executeResponse` function on a separate `Response.sol` contract. For this PoC, the response contract simply emits an event, `PriceDeviationCaught`, with the detailed price information. In a real-world scenario, this could trigger more complex actions like pausing a contract, notifying administrators, or executing a protective trade.
+4.  **Executing the Response**: When a trigger event occurs, the Drosera network calls the `executeFloorPriceBreachResponse` function on a separate `Response.sol` contract. For this PoC, the response contract simply emits an event, `FloorPriceBreached`, with the detailed price information.
 
 ## Contracts
 
-*   `src/PriceOracleGuardTrap.sol`: The main trap contract that implements the `ITrap` interface from Drosera. It contains the core logic for collecting and evaluating price data.
+*   `src/NFTFloorPriceBreachShieldTrap.sol`: The main trap contract that implements the `ITrap` interface from Drosera. It contains the core logic for collecting and evaluating price data.
 *   `src/Response.sol`: A simple contract that is called by the Drosera network when the trap is triggered.
+*   `src/mocks/MockNFT.sol`: A mock NFT contract for testing purposes.
 *   `test/mocks/MockV3Aggregator.sol`: A mock contract for the Chainlink price feed, used for testing purposes.
 
 ## Getting Started & Testing
@@ -27,40 +28,41 @@ This project uses Foundry for development and testing.
 ### Prerequisites
 
 *   [Foundry](https://getfoundry.sh/)
-*   [Node.js](https://nodejs.org/en/) and [npm](https://www.npmjs.com/)
 
 ### Installation
 
 1.  Clone the repository.
 2.  Install the dependencies:
     ```bash
-    npm install @chainlink/contracts drosera-contracts forge-std
+    forge install
     ```
 
 ### Testing
 
-I've set up the tests to be as robust as possible given the constraint of hardcoded addresses in the main contract.
-
-There are two main test scenarios:
-
-1.  **Unit Testing the Logic**: One of the tests (`test_ShouldRespond_True_WhenPriceDeviates`) is a self-contained unit test. It manually crafts the input data to simulate a price deviation and verifies that the `shouldRespond` function behaves as expected. This test can be run without any special setup:
-    ```bash
-    forge test
-    ```
-
-2.  **Integration Testing with a Fork**: The other tests are designed to run against a fork of the Sepolia testnet. This allows the trap to interact with the *actual* Chainlink price feed contracts that are hardcoded in the `PriceOracleGuardTrap.sol` contract. To run these tests, you'll need to:
-    *   Get a Sepolia RPC URL from a provider like Infura or Alchemy.
-    *   Run the tests with the `--fork-url` flag:
-        ```bash
-        forge test --fork-url YOUR_SEPOLIA_RPC_URL --force
-        ```
-
-This approach ensures that the core logic is easily testable while also providing a way to verify the integration with live on-chain contracts.
+To run the tests, use the following command:
+```bash
+forge test
+```
 
 ## Drosera Configuration
 
-The `drosera.toml` file contains the configuration for deploying this trap with the Drosera network. You'll need to replace the placeholder addresses with your own owner address and the addresses of the deployed contracts.
+The `drosera.toml` file contains the configuration for deploying this trap with the Drosera network.
 
----
+## Proof of Deployment
 
-I'm excited to see this Price Oracle Guard in action. It represents a simple yet powerful way to enhance the security and reliability of DeFi protocols that depend on price oracles.
+The following contracts were deployed to the Hoodi network:
+
+### Response Contract
+
+*   **Address:** `0xe716Fb36Cf98f0043179b36e6a67A39D3B304289`
+*   **Transaction Hash:** `0x2f33fa0bff1d19525b6050226372daa1084d8ded2ed5e57ef43e542819032234`
+
+### MockNFT Contract
+
+*   **Address:** `0x98aaD23EdC8248D79A91009B5CE110365C2dc7A8`
+*   **Transaction Hash:** `0xa8b2ad045f5e01c3f1a8b436b2bd095b89e4e8275a320cd35ae22df46046e9a8`
+
+### MockV3Aggregator Contract
+
+*   **Address:** `0x4Ec50CB353747b2585F9B4b56b53Af756D095300`
+*   **Transaction Hash:** `0xcae3556829deea10d36bc8be53a95f323a3019c8adf7189feb0520ebcf9ccb3e`

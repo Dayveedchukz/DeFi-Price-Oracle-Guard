@@ -10,7 +10,7 @@ contract NFTFloorPriceBreachShieldTrapTest is Test {
 
     // Corresponds to the 8 decimals of the mock price feed
     uint256 constant INITIAL_PRICE = 200 * 1e8; // 200 USD
-    address constant PRICE_FEED_ADDRESS = 0x0E7A31ccFF0690EA8d7bE174a0d42874fc10Fccf;
+    address constant PRICE_FEED_ADDRESS = 0x4Ec50CB353747b2585F9B4b56b53Af756D095300;
 
     function setUp() public {
         trap = new NFTFloorPriceBreachShieldTrap();

@@ -20,8 +20,8 @@ contract NFTFloorPriceBreachShieldTrap is ITrap {
     address public immutable OWNER;
 
     constructor() {
-        NFT_COLLECTION = IERC721(0x3B8967eD079328792e42c921EfdFc2a923664765); // MockNFT
-        PRICE_FEED = AggregatorV3Interface(0x0E7A31ccFF0690EA8d7bE174a0d42874fc10Fccf); // MockV3Aggregator
+        NFT_COLLECTION = IERC721(0x98aaD23EdC8248D79A91009B5CE110365C2dc7A8); // MockNFT
+        PRICE_FEED = AggregatorV3Interface(0x4Ec50CB353747b2585F9B4b56b53Af756D095300); // MockV3Aggregator
         OWNER = msg.sender;
     }
 
