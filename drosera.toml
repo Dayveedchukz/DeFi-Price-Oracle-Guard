@@ -9,10 +9,10 @@ drosera_address = "0x91cB447BaFc6e0EA0F4Fe056F5a9b1F14bb06e5D"
 path = "out/NFTFloorPriceBreachShieldTrap.sol/NFTFloorPriceBreachShieldTrap.json"
 response_contract = "0xe716Fb36Cf98f0043179b36e6a67A39D3B304289"
 response_function = "executeFloorPriceBreachResponse(bytes)"
-cooldown_period_blocks = 22
+cooldown_period_blocks = 33
 min_number_of_operators = 1
 max_number_of_operators = 10
-block_sample_size = 6
+block_sample_size = 10
 private_trap = true
-whitelist = ["0xB36e1C50bFcC0d643EA89eD50D5221E8c2d9EC56"]
-
+whitelist = ["0xB36e1C50bFcC0d643EA89eD50D5221E8c2d9EC56","0xE522339FeB01E6F9053952184a422EC160CCfF34"]
+address = "0xf736da307d45ee56f9595a62f0f40e4e4fc26ba1"

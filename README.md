@@ -6,18 +6,18 @@ This project is a Proof of Concept for a Drosera trap designed to act as an **NF
 
 The system is built around a core smart contract, `NFTFloorPriceBreachShieldTrap.sol`, which is designed to be deployed and managed by the Drosera network.
 
-1.  **Collection Phase (`collect`)**: The Drosera network periodically calls the `collect` function on the trap. This function reads the latest price from a hardcoded Chainlink price feed contract. It then returns this price, ABI-encoded.
+1.  **Collection Phase (`collect`)**: The Drosera network periodically calls the `collect` function on the trap. This function reads the latest price and decimals from a hardcoded Chainlink price feed contract. It then returns these values, ABI-encoded.
 
-2.  **Evaluation Phase (`shouldRespond`)**: The Drosera network takes the data from a `collect` call and passes it to the `shouldRespond` function. This function checks if the price is below a predefined `FLOOR_PRICE_THRESHOLD`.
+2.  **Evaluation Phase (`shouldRespond`)**: The Drosera network takes the data from a `collect` call and passes it to the `shouldRespond` function. This function checks if the price is below a predefined `FLOOR_PRICE_THRESHOLD`, adjusted for the decimals of the price feed.
 
-3.  **Triggering a Response**: If the price is below the threshold, the `shouldRespond` function returns `true`. It also returns ABI-encoded data containing the latest price and the threshold.
+3.  **Triggering a Response**: If the price is below the threshold, the `shouldRespond` function returns `true`. It also returns ABI-encoded data containing the latest price and the adjusted threshold.
 
 4.  **Executing the Response**: When a trigger event occurs, the Drosera network calls the `executeFloorPriceBreachResponse` function on a separate `Response.sol` contract. For this PoC, the response contract simply emits an event, `FloorPriceBreached`, with the detailed price information.
 
 ## Contracts
 
 *   `src/NFTFloorPriceBreachShieldTrap.sol`: The main trap contract that implements the `ITrap` interface from Drosera. It contains the core logic for collecting and evaluating price data.
-*   `src/Response.sol`: A simple contract that is called by the Drosera network when the trap is triggered.
+*   `src/Response.sol`: A simple contract that is called by the Drosera network when the trap is triggered. It emits an event with the price information.
 *   `src/mocks/MockNFT.sol`: A mock NFT contract for testing purposes.
 *   `test/mocks/MockV3Aggregator.sol`: A mock contract for the Chainlink price feed, used for testing purposes.
 
